@@ -7,6 +7,7 @@ A Python package for generating realistic French emergency vehicle siren sounds.
 - **French Emergency Sirens**: Authentic two-tone sirens for Police, Firefighters, and SAMU/Ambulance
 - **Custom Siren Support**: Add your own custom siren configurations programmatically
 - **Realistic Sound Generation**: Includes harmonic distortion, frequency variations, and burst patterns
+- **Doppler Effect Simulation**: Physics-based frequency shift for passing vehicles
 - **Environmental Factors**: Simulates distance attenuation and night mode regulations
 - **Traffic-Aware Patterns**: Adjustable siren patterns based on traffic density
 - **CLI Interface**: Easy-to-use command-line interface for generating and playing sirens
@@ -77,7 +78,15 @@ sirens play firefighter --traffic heavy
 - `--night`: Enable night mode (reduces volume to comply with regulations)
 - `--traffic <light|medium|heavy>`: Traffic density affects pattern (default: medium)
 - `--distance <meters>`: Simulated distance from listener (default: 10)
+- `--velocity <m/s>`: Vehicle velocity for Doppler effect simulation (default: 0)
 - `--outfile <filename>`: Output filename for write command
+
+### Doppler Effect Example
+
+```bash
+# Simulate a police car passing by at 108 km/h (30 m/s)
+sirens write police --velocity 30 --distance 20 --duration 10 --outfile police_passby.wav
+```
 
 ## Python API Usage
 
@@ -113,6 +122,27 @@ siren = Siren(
 )
 
 siren.write("distant_firefighter.wav")
+```
+
+### With Doppler Effect
+
+```python
+from sirens import Siren
+
+# Simulate a police car passing by at 108 km/h (30 m/s)
+siren = Siren(
+    name="police",
+    total_duration=10,
+    velocity=30,          # 30 m/s (~108 km/h) vehicle velocity
+    distance=20           # 20 meters from the road
+)
+
+siren.write("police_passby.wav")
+
+# Get detailed information including Doppler effect
+info = siren.get_info()
+print(f"Vehicle velocity: {info['velocity']} m/s")
+print(f"Distance: {info['distance']} meters")
 ```
 
 ### Adding Custom Sirens
@@ -187,8 +217,21 @@ Example:
 - **Night mode**: Limits output to 90 dB (Brussels standard)
 - **Traffic patterns**:
   - Light: 60% duty cycle, short bursts
-  - Medium: 80% duty cycle, medium bursts  
+  - Medium: 80% duty cycle, medium bursts
   - Heavy: 90% duty cycle, long continuous bursts
+
+### Doppler Effect Simulation
+- **Physics-based model**: Simulates realistic frequency shift for moving vehicles
+- **Pass-by scenario**: Models vehicle approaching, passing closest point, then receding
+- **Speed of sound**: 343 m/s at 20°C
+- **Formula**: `f_observed = f_source × v_sound / (v_sound + v_radial)`
+  - `v_radial`: Component of vehicle velocity toward/away from listener
+  - Positive when moving away (lower frequency)
+  - Negative when approaching (higher frequency)
+- **Example shifts** (at 30 m/s, 20m distance):
+  - Approaching: +41 Hz (higher pitch)
+  - Closest approach: 0 Hz (no shift)
+  - Receding: -35 Hz (lower pitch)
 
 ## Requirements
 
