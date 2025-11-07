@@ -1,7 +1,7 @@
 [project]
 name = "sirens"
 version = "0.1.0"
-description = "Add your description here"
+description = "A Python package for generating realistic French emergency vehicle siren sounds"
 readme = "README.md"
 authors = [
     { name = "Matias Ceau", email = "matias@ceau.net" }
