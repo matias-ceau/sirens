@@ -30,6 +30,7 @@ def main():
     night_mode = False
     traffic_density = "medium"
     distance = 10
+    velocity = 0
     outfile = None
 
     i = 3
@@ -57,6 +58,13 @@ def main():
             except ValueError:
                 print(f"Invalid distance: {sys.argv[i + 1]}")
                 return
+        elif sys.argv[i] == "--velocity" and i + 1 < len(sys.argv):
+            try:
+                velocity = float(sys.argv[i + 1])
+                i += 2
+            except ValueError:
+                print(f"Invalid velocity: {sys.argv[i + 1]}")
+                return
         elif sys.argv[i] == "--outfile" and i + 1 < len(sys.argv):
             outfile = sys.argv[i + 1]
             i += 2
@@ -78,6 +86,7 @@ def main():
         night_mode=night_mode,
         traffic_density=traffic_density,
         distance=distance,
+        velocity=velocity,
     )
 
     # Execute command
@@ -102,6 +111,9 @@ def main():
         print(f"Night mode: {'Enabled' if info['night_mode'] else 'Disabled'}")
         print(f"Traffic density: {info['traffic_density']}")
         print(f"Distance from listener: {info['distance']} meters")
+        print(f"Velocity: {info['velocity']} m/s")
+        if info['velocity'] != 0:
+            print(f"  (Doppler effect enabled)")
         print(f"Maximum dB at source: {info['max_db_at_source']} dB")
         print(f"Estimated dB at listener: {info['estimated_db']} dB\n")
     else:
@@ -156,9 +168,11 @@ def print_usage():
     print("  --night                               - Enable night mode (reduced volume)")
     print("  --traffic <light|medium|heavy>        - Traffic density (default: medium)")
     print("  --distance <meters>                   - Distance from listener in meters (default: 10)")
+    print("  --velocity <m/s>                      - Vehicle velocity for Doppler effect (default: 0)")
     print("  --outfile <filename>                  - Output filename (write mode only)")
     print("\nExamples:")
     print("  sirens list")
     print("  sirens info police")
     print("  sirens write police --duration 5 --outfile my_siren.wav")
     print("  sirens play samu --night --distance 50")
+    print("  sirens write police --velocity 30 --distance 20 --duration 10  # Pass-by with Doppler")

@@ -18,6 +18,7 @@ class Siren:
         night_mode=False,
         traffic_density="medium",
         distance=10,
+        velocity=0,
     ):
         """
         Initialize a siren simulation.
@@ -28,6 +29,7 @@ class Siren:
             night_mode: If True, reduces volume (simulating night regulations)
             traffic_density: "light", "medium", or "heavy" to simulate different usage patterns
             distance: Simulated distance from the listener in meters
+            velocity: Velocity of the vehicle in m/s for Doppler effect (0 = stationary)
         """
         self.presets = PRESETS
         self.p = self.presets.get(name, self.presets["police"]).copy()
@@ -40,6 +42,7 @@ class Siren:
         self.night_mode = night_mode
         self.traffic_density = traffic_density
         self.distance = distance
+        self.velocity = velocity
 
         # Apply night mode volume reduction (Brussels standard limits to 90dB at night)
         if night_mode:
@@ -81,6 +84,9 @@ class Siren:
             burst_size=self.burst_size,
             sample_rate=self.sample_rate,
             volume=self.p["volume"],
+            velocity=self.velocity,
+            distance=self.distance,
+            total_duration=self.total_duration,
         )
 
     def _estimate_db(self):
@@ -95,6 +101,7 @@ class Siren:
             "night_mode": self.night_mode,
             "traffic_density": self.traffic_density,
             "distance": self.distance,
+            "velocity": self.velocity,
             "max_db_at_source": self.p["max_db"],
             "estimated_db": self._estimate_db(),
         }
